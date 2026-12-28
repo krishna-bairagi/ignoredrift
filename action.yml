@@ -1,0 +1,43 @@
+name: "IgnoreDrift — .gitignore vs .dockerignore vs .npmignore Leak Audit"
+description: "Catch secrets and files .gitignore hides that Docker BuildKit and npm pack silently ship."
+branding:
+  icon: "shield"
+  color: "orange"
+inputs:
+  dir:
+    description: "Workspace directory to scan"
+    required: false
+    default: "."
+  dockerignore:
+    description: "Optional custom Dockerfile-specific .dockerignore path relative to dir"
+    required: false
+    default: ""
+  sarif-out:
+    description: "Optional path to write SARIF 2.1.0 report"
+    required: false
+    default: "ignoredrift.sarif"
+  version:
+    description: "IgnoreDrift release tag to install (default: latest)"
+    required: false
+    default: "latest"
+runs:
+  using: "composite"
+  steps:
+    - name: Install verified IgnoreDrift binary
+      shell: bash
+      env:
+        IGNOREDRIFT_VERSION: ${{ inputs.version }}
+      run: |
+        curl -fsSL https://raw.githubusercontent.com/krishna-bairagi/ignoredrift/main/install.sh | IGNOREDRIFT_INSTALL_DIR="$RUNNER_TEMP/ignoredrift-bin" sh
+        echo "$RUNNER_TEMP/ignoredrift-bin" >> "$GITHUB_PATH"
+    - name: Run IgnoreDrift cross-surface packaging leak audit
+      shell: bash
+      env:
+        ID_DIR: ${{ inputs.dir }}
+        ID_DOCKERIGNORE: ${{ inputs.dockerignore }}
+        ID_SARIF: ${{ inputs.sarif-out }}
+      run: |
+        args=(scan "$ID_DIR")
+        if [ -n "$ID_DOCKERIGNORE" ]; then args+=(--dockerignore "$ID_DOCKERIGNORE"); fi
+        ignoredrift "${args[@]}" --sarif > "$ID_SARIF" || true
+        ignoredrift "${args[@]}"

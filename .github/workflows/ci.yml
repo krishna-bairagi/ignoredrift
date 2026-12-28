@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, Policy Suite, Corpus, Red-Team & 3-Binary Native Oracles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Build real Go github.com/moby/patternmatcher oracle binary
+        run: |
+          cd tests/oracle/moby_oracle
+          go mod init moby-oracle
+          go get github.com/moby/patternmatcher@v0.6.0
+          go build -o "$RUNNER_TEMP/moby-oracle" .
+
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile || bun install
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Run full test suite + REAL 3-binary native oracles (git, npm pack --ignore-scripts, Go moby/patternmatcher)
+        env:
+          IGNOREDRIFT_REQUIRE_ALL_ORACLES: "1"
+          IGNOREDRIFT_MOBY_ORACLE_BIN: ${{ runner.temp }}/moby-oracle
+        run: bun test
+
+      - name: Build zero-Buffer browser playground bundle & compiled CLI
+        run: |
+          bun run build:playground
+          ! grep -q "Buffer\." apps/playground/public/main.js
+          bun run build:cli
+          ./dist/ignoredrift --version
+          ./dist/ignoredrift demo --json > /tmp/demo.json
+          python3 -c 'import json; d=json.load(open("/tmp/demo.json")); assert len(d)==3 and d[0]["secretLeakCount"]>0'

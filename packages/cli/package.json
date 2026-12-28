@@ -1,0 +1,11 @@
+{
+  "name": "@ignoredrift/cli",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "ignoredrift": "./src/index.ts"
+  },
+  "dependencies": {
+    "@ignoredrift/core": "workspace:*"
+  }
+}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IgnoreDrift — Catch Secrets .gitignore Hides That Docker &amp; npm Ship</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f17'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='15' font-weight='bold' fill='%23f97316'%3E!%2F%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <span class="badge-accent">OFFLINE · ZERO UPLOAD · CSP connect-src 'none'</span>
+        <h1>IgnoreDrift <span class="ver">v1.0.0</span></h1>
+        <p class="subtitle">
+          Catch secrets and files <strong>.gitignore</strong> hides that <strong>Docker</strong> (<code>moby/patternmatcher</code>) and
+          <strong>npm pack</strong> (<code>npm-packlist</code>) silently ship — plus dead <code>!negation</code> rules pruned by parent directories.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn-outline" href="https://github.com/krishna-bairagi/ignoredrift" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        <button id="btn-export-sarif" class="btn-secondary" type="button">SARIF 2.1.0</button>
+        <button id="btn-sign-receipt" class="btn-secondary" type="button">Signed Receipt</button>
+      </div>
+    </div>
+
+    <div class="presets-bar" id="presets-bar" role="group" aria-label="Curated ignore-drift presets"></div>
+  </header>
+
+  <main class="container">
+    <section class="summary-strip" id="summary-strip"></section>
+
+    <section class="editors-grid">
+      <div class="editor-card">
+        <div class="editor-head">
+          <span class="file-title">.gitignore</span>
+          <span class="engine-tag">Git (nested + parent-pruning)</span>
+        </div>
+        <textarea id="ed-gitignore" class="code-input" spellcheck="false" aria-label=".gitignore content"></textarea>
+      </div>
+
+      <div class="editor-card">
+        <div class="editor-head">
+          <span class="file-title">.dockerignore</span>
+          <span class="engine-tag">Docker BuildKit (moby/patternmatcher)</span>
+        </div>
+        <textarea id="ed-dockerignore" class="code-input" spellcheck="false" aria-label=".dockerignore content"></textarea>
+      </div>
+
+      <div class="editor-card">
+        <div class="editor-head">
+          <span class="file-title">.npmignore</span>
+          <span class="engine-tag">npm pack (shadows .gitignore!)</span>
+        </div>
+        <textarea id="ed-npmignore" class="code-input" spellcheck="false" aria-label=".npmignore content"></textarea>
+      </div>
+
+      <div class="editor-card">
+        <div class="editor-head">
+          <span class="file-title">package.json "files" &amp; nested .gitignore</span>
+          <span class="engine-tag">Allowlist + monorepo overrides</span>
+        </div>
+        <div class="mini-fields">
+          <label class="field-lbl" for="ed-pkg-files">package.json "files" (comma-separated, blank = none):</label>
+          <input id="ed-pkg-files" class="text-input" type="text" placeholder="e.g. dist, lib (leave blank if no files allowlist)" />
+          <label class="field-lbl" for="ed-nested-git">Nested apps/api/.gitignore (optional):</label>
+          <textarea id="ed-nested-git" class="code-input mini-area" spellcheck="false" aria-label="Nested apps/api/.gitignore content"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-card">
+      <div class="results-head">
+        <h2>Live Cross-Surface Leak &amp; Drift Matrix</h2>
+        <span id="elapsed-pill" class="meta-pill">0.0 ms</span>
+      </div>
+      <div id="findings-container"></div>
+    </section>
+
+    <section class="repro-card" id="repro-card">
+      <div class="results-head">
+        <h3>Local CLI &amp; Binary Verification</h3>
+        <button id="btn-copy-repro" class="btn-primary" type="button">Copy Verification Command</button>
+      </div>
+      <pre id="repro-code" class="code-box"></pre>
+    </section>
+
+    <section class="export-card hidden" id="export-card">
+      <div class="results-head">
+        <h3 id="export-title">Export Output</h3>
+        <button id="btn-close-export" class="btn-outline" type="button">Close</button>
+      </div>
+      <pre id="export-code" class="code-box"></pre>
+    </section>
+
+    <footer class="scope-footer">
+      <strong>Scope Honesty (100% Binary-Verified Surfaces):</strong>
+      Models root + nested <code>.gitignore</code> (verified against <code>git check-ignore -v -z</code>),
+      <code>.dockerignore</code> (verified against Go <code>github.com/moby/patternmatcher</code>), and
+      <code>.npmignore</code> + <code>package.json "files"</code> (verified against <code>npm pack --dry-run --json --ignore-scripts</code>).
+      Runs strictly offline in your browser (<code>CSP connect-src 'none'</code>). Bounded polynomial synthesis (<code>BOUNDED_POLICY_SYNTHESIS</code>, 0% false positives on verified witnesses); symlink ignore files and rules &gt;500 fail closed (CLI exit 3).
+    </footer>
+  </main>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
